@@ -1,10 +1,10 @@
 {
   "best_params": {
     "KNN": {
-      "clf__n_neighbors": "51",
-      "clf__p": "1",
+      "clf__n_neighbors": "91",
+      "clf__p": "2",
       "clf__weights": "uniform",
-      "sampler": "SMOTE(random_state=42)"
+      "sampler": "SMOTENC(categorical_features=[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,\n                              19],\n        random_state=42)"
     },
     "LogisticRegression": {
       "clf__C": "0.0268",
@@ -14,7 +14,7 @@
     },
     "RandomForest": {
       "clf__class_weight": "balanced",
-      "clf__max_depth": "10",
+      "clf__max_depth": "None",
       "clf__max_features": "sqrt",
       "clf__min_samples_leaf": "10",
       "clf__n_estimators": "300"
@@ -24,21 +24,21 @@
     "KNN": {
       "candidates": 64,
       "fits": 320,
-      "seconds": 82.5,
-      "best_cv_f1": 0.6239
+      "seconds": 67.6,
+      "best_cv_f1": 0.6157
     },
     "LogisticRegression": {
       "candidates": 32,
       "fits": 160,
-      "seconds": 31.8,
-      "best_cv_f1": 0.6359
+      "seconds": 14.7,
+      "best_cv_f1": 0.6372
     },
     "RandomForest": {
       "candidates": 24,
       "fits": 120,
-      "seconds": 188.8,
-      "best_cv_f1": 0.6356
+      "seconds": 104.3,
+      "best_cv_f1": 0.6349
     }
   },
-  "selected": "RandomForest"
+  "selected": "LogisticRegression"
 }

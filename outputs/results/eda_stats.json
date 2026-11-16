@@ -66,32 +66,32 @@
     },
     "gender": {
       "test": "chi-square",
-      "p": 0.48657873605618596,
-      "cramers_v": 0.008
+      "p": 0.46983394114265187,
+      "cramers_v": 0.009
     },
     "SeniorCitizen": {
       "test": "chi-square",
-      "p": 1.510066805092378e-36,
-      "cramers_v": 0.15
+      "p": 9.477903507376051e-37,
+      "cramers_v": 0.151
     },
     "Partner": {
       "test": "chi-square",
-      "p": 2.1399113440759935e-36,
+      "p": 1.5190366200997138e-36,
       "cramers_v": 0.15
     },
     "Dependents": {
       "test": "chi-square",
-      "p": 4.9249216612154196e-43,
+      "p": 3.2760828093975594e-43,
       "cramers_v": 0.164
     },
     "PhoneService": {
       "test": "chi-square",
-      "p": 0.3387825358066928,
-      "cramers_v": 0.011
+      "p": 0.31624613157395115,
+      "cramers_v": 0.012
     },
     "MultipleLines": {
       "test": "chi-square",
-      "p": 0.0008433795342472428,
+      "p": 0.0007641222520749878,
       "cramers_v": 0.04
     },
     "InternetService": {
@@ -101,32 +101,32 @@
     },
     "OnlineSecurity": {
       "test": "chi-square",
-      "p": 1.2320984831180024e-46,
+      "p": 8.011674027545989e-47,
       "cramers_v": 0.171
     },
     "OnlineBackup": {
       "test": "chi-square",
-      "p": 6.214092807254819e-12,
+      "p": 5.090089633402986e-12,
       "cramers_v": 0.082
     },
     "DeviceProtection": {
       "test": "chi-square",
-      "p": 3.315693222362861e-08,
+      "p": 2.8193423167937873e-08,
       "cramers_v": 0.066
     },
     "TechSupport": {
       "test": "chi-square",
-      "p": 2.9235674453140758e-43,
-      "cramers_v": 0.164
+      "p": 1.93525729638281e-43,
+      "cramers_v": 0.165
     },
     "StreamingTV": {
       "test": "chi-square",
-      "p": 1.3024835736732686e-07,
+      "p": 1.1191217361164188e-07,
       "cramers_v": 0.063
     },
     "StreamingMovies": {
       "test": "chi-square",
-      "p": 2.9974738476267514e-07,
+      "p": 2.5868964497412286e-07,
       "cramers_v": 0.061
     },
     "Contract": {
@@ -136,8 +136,8 @@
     },
     "PaperlessBilling": {
       "test": "chi-square",
-      "p": 4.073354668665985e-58,
-      "cramers_v": 0.191
+      "p": 2.6145974237873335e-58,
+      "cramers_v": 0.192
     },
     "PaymentMethod": {
       "test": "chi-square",

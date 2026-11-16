@@ -1,0 +1,28 @@
+,coef
+Contract_Two year,-0.6942
+LogTotalCharges,-0.5656
+PhoneService_Yes,-0.4979
+InternetService_No,-0.3821
+tenure,-0.2866
+PaymentMethod_Mailed check,-0.2483
+Dependents_Yes,-0.2241
+OnlineBackup_Yes,-0.2182
+InternetService_DSL,-0.2018
+OnlineSecurity_Yes,-0.1521
+DeviceProtection_Yes,-0.1151
+TechSupport_Yes,-0.1094
+Contract_One year,-0.1044
+AutoPay,-0.0898
+PaymentMethod_Credit card (automatic),-0.0747
+PaymentMethod_Bank transfer (automatic),-0.0734
+Partner_Yes,0.0099
+StreamingTV_Yes,0.0942
+StreamingMovies_Yes,0.1106
+MultipleLines_Yes,0.1394
+PaymentMethod_Electronic check,0.1589
+NumServices,0.1663
+NoProtectionAddons,0.2562
+PaperlessBilling_Yes,0.2979
+InternetService_Fiber optic,0.3463
+MonthlyCharges,0.5026
+Contract_Month-to-month,0.561
