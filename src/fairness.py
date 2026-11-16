@@ -15,8 +15,8 @@ def _rates(y, p):
 
 
 def fairness_audit(y_true, y_pred, groups: pd.DataFrame) -> dict:
-    """Per-group metrics plus equal-opportunity gap (TPR difference) and the
-    disparate-impact ratio (min/max selection rate; < 0.8 fails the 4/5ths rule)."""
+    """Per-group metrics plus equal-opportunity gap (TPR difference), the
+    false-positive-rate gap (equalised odds) and the disparate-impact ratio (min/max selection rate; < 0.8 fails the 4/5ths rule)."""
     out = {}
     y_true, y_pred = pd.Series(np.asarray(y_true)), pd.Series(np.asarray(y_pred))
     for col in groups.columns:
@@ -24,7 +24,9 @@ def fairness_audit(y_true, y_pred, groups: pd.DataFrame) -> dict:
         per = {str(v): _rates(y_true[g == v], y_pred[g == v]) for v in g.unique()}
         sel = [m["selection_rate"] for m in per.values()]
         tpr = [m["TPR_recall"] for m in per.values()]
+        fpr = [m["FPR"] for m in per.values()]
         out[col] = {"groups": per,
                     "disparate_impact_ratio": round(min(sel) / max(sel), 3),
-                    "equal_opportunity_gap": round(max(tpr) - min(tpr), 3)}
+                    "equal_opportunity_gap": round(max(tpr) - min(tpr), 3),
+                    "fpr_gap": round(max(fpr) - min(fpr), 3)}
     return out

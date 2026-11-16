@@ -11,7 +11,8 @@ from scipy.stats import chi2_contingency, mannwhitneyu
 from config import FIG_DIR, RES_DIR, TARGET
 from data_prep import charge_increase, clean, engineer, load_raw
 
-sns.set_theme(style="whitegrid", palette="Set2")
+sns.set_theme(style="whitegrid", palette="Set2",
+              rc={"axes.axisbelow": True, "axes.grid.axis": "y"})
 
 
 def save(fig, name):
@@ -38,6 +39,7 @@ def main():
     fig, ax = plt.subplots(figsize=(4.5, 3.5))
     counts = df[TARGET].map({0: "No", 1: "Yes"}).value_counts()
     ax.bar(counts.index, counts.values, color=["#66c2a5", "#fc8d62"])
+    ax.set_ylim(0, counts.max() * 1.15)
     for i, v in enumerate(counts.values):
         ax.text(i, v + 60, f"{v} ({v / len(df):.1%})", ha="center")
     ax.set(title="Target class distribution", xlabel="Churn", ylabel="Customers")
@@ -62,7 +64,7 @@ def main():
     rates = {}
     for c in cats:
         ct = pd.crosstab(df[c], df[TARGET])
-        chi2, p, _, _ = chi2_contingency(ct)
+        chi2, p, _, _ = chi2_contingency(ct, correction=False)  # plain Pearson chi2 for Cramer's V
         n = ct.values.sum()
         cramers_v = (chi2 / (n * (min(ct.shape) - 1))) ** 0.5
         tests[c] = {"test": "chi-square", "p": float(p), "cramers_v": round(cramers_v, 3)}
@@ -79,7 +81,7 @@ def main():
         ax.bar([s.replace(" (automatic)", "\n(auto)").replace(" ", "\n", 1) for s in r.index],
                r.values, color=sns.color_palette("Set2", len(r)))
         ax.axhline(df[TARGET].mean(), ls="--", c="grey", lw=1)
-        ax.set(title=f"{c} (V={tests[c]['cramers_v']})", ylim=(0, 0.5), ylabel="Churn rate")
+        ax.set(title=f"{c} (Cramér's V={tests[c]['cramers_v']})", ylim=(0, 0.5), ylabel="Churn rate")
         ax.tick_params(axis="x", labelsize=8)
     save(fig, "03_churn_rate_categorical.png")
 

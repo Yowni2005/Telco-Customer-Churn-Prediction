@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
 from config import DATA_PATH, PROTECTED, RANDOM_STATE, TARGET, TEST_SIZE
 
@@ -56,7 +56,7 @@ def charge_increase(df: pd.DataFrame) -> pd.Series:
 
 
 def get_xy(df: pd.DataFrame):
-    groups = df[PROTECTED + ["SeniorCitizen"]].copy()
+    groups = df[PROTECTED].copy()
     X = df.drop(columns=[TARGET, "customerID"] + PROTECTED)
     return X, df[TARGET], groups
 
@@ -66,16 +66,46 @@ def split(X, y, groups):
                             random_state=RANDOM_STATE)
 
 
-def build_preprocessor(X: pd.DataFrame, scale: bool = True) -> ColumnTransformer:
-    """One-hot encode categoricals; z-score numerics (needed by KNN distances and
-    LR gradient-based optimisation, harmless for RF)."""
+def column_split(X: pd.DataFrame):
     num = X.select_dtypes(include="number").columns.tolist()
     cat = X.select_dtypes(exclude="number").columns.tolist()
+    return num, cat
+
+
+def build_encoder(X: pd.DataFrame, scale: bool = True) -> ColumnTransformer:
+    """Stage 1: z-score numerics (needed by KNN distances and LR optimisation, harmless
+    for RF) and ordinal-encode categoricals. Output columns = [numerics | categoricals].
+    Ordinal codes (not dummies) let SMOTENC sample valid categories in stage 2."""
+    num, cat = column_split(X)
     return ColumnTransformer([
         ("num", StandardScaler() if scale else "passthrough", num),
-        ("cat", OneHotEncoder(drop="if_binary", handle_unknown="ignore",
-                              sparse_output=False), cat),
+        ("cat", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1), cat),
     ])
+
+
+def build_onehot(X: pd.DataFrame) -> ColumnTransformer:
+    """Stage 2 (after optional SMOTENC): expand ordinal codes into one-hot dummies."""
+    num, cat = column_split(X)
+    n = len(num)
+    return ColumnTransformer([
+        ("num", "passthrough", list(range(n))),
+        ("cat", OneHotEncoder(drop="if_binary", handle_unknown="ignore",
+                              sparse_output=False), list(range(n, n + len(cat)))),
+    ])
+
+
+def feature_names(pipe, X: pd.DataFrame):
+    """Readable names of the final model inputs of a fitted pipeline (e.g. Contract_Two year)."""
+    num, cat = column_split(X)
+    labels = pipe.named_steps["encode"].named_transformers_["cat"].categories_
+    ohe = pipe.named_steps["onehot"].named_transformers_["cat"]
+    names = list(num)
+    for i, col in enumerate(cat):
+        drop = None if ohe.drop_idx_ is None else ohe.drop_idx_[i]
+        for j, code in enumerate(ohe.categories_[i]):
+            if drop is None or j != drop:
+                names.append(f"{col}_{labels[i][int(code)]}")
+    return names
 
 
 def prepare():

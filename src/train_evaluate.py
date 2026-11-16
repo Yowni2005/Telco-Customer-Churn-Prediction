@@ -3,10 +3,13 @@
 Setting A (baseline): library-default hyperparameters, no class-imbalance handling.
 Setting B (optimised): class-imbalance handling + GridSearchCV hyperparameter tuning
                        (5-fold stratified CV on the training set only, refit on F1).
-The 20% hold-out test set is touched once, after model selection.
+The 20% hold-out test set is used only for the final report; the model is SELECTED on
+cross-validated F1 from the training set, never on test scores.
 """
+import hashlib
 import json
 import time
+from pathlib import Path
 
 import joblib
 import matplotlib
@@ -15,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-from imblearn.over_sampling import SMOTE
+from imblearn.over_sampling import SMOTENC
 from imblearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.inspection import permutation_importance
@@ -27,20 +30,28 @@ from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_validat
 from sklearn.neighbors import KNeighborsClassifier
 
 from config import CV_FOLDS, FIG_DIR, RANDOM_STATE, RES_DIR
-from data_prep import build_preprocessor, prepare, split
+from data_prep import (build_encoder, build_onehot, column_split, feature_names,
+                       prepare, split)
 from fairness import fairness_audit
 
-sns.set_theme(style="whitegrid")
+sns.set_theme(style="whitegrid", rc={"axes.axisbelow": True})
+# Cache entries are only reused if the source code is unchanged (no stale results).
+FINGERPRINT = hashlib.md5(b"".join((Path(__file__).parent / f).read_bytes() for f in
+                                   ("config.py", "data_prep.py", "train_evaluate.py"))).hexdigest()
 CV = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 SCORING = {"f1": "f1", "roc_auc": "roc_auc", "recall": "recall",
            "precision": "precision", "accuracy": "accuracy"}
 
 
 def make_pipe(X, model, scale=True):
-    # 'sampler' is a placeholder step so the grid can switch SMOTE on/off. Inside an
-    # imblearn Pipeline SMOTE runs only on the training folds -> no leakage into validation.
-    return Pipeline([("prep", build_preprocessor(X, scale)),
+    # Stage 1 scales numerics and ordinal-encodes categoricals; 'sampler' is a placeholder
+    # so the grid can switch SMOTENC on/off; stage 2 one-hot encodes. SMOTENC (not plain
+    # SMOTE) is used so synthetic customers keep valid categorical values instead of
+    # fractional dummies. Inside an imblearn Pipeline the sampler runs only on training
+    # folds -> no leakage into validation data.
+    return Pipeline([("encode", build_encoder(X, scale)),
                      ("sampler", "passthrough"),
+                     ("onehot", build_onehot(X)),
                      ("clf", model)])
 
 
@@ -48,13 +59,15 @@ def models(X):
     knn = KNeighborsClassifier()
     lr = LogisticRegression(max_iter=5000, random_state=RANDOM_STATE)
     rf = RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1)
-    smote = [ "passthrough", SMOTE(random_state=RANDOM_STATE)]
+    n_num, n_cat = map(len, column_split(X))
+    smote = ["passthrough", SMOTENC(categorical_features=list(range(n_num, n_num + n_cat)),
+                                    random_state=RANDOM_STATE)]
     return {
         "KNN": (make_pipe(X, knn), {
             "clf__n_neighbors": [5, 11, 21, 31, 51, 71, 91, 121],
             "clf__weights": ["uniform", "distance"],
             "clf__p": [1, 2],                       # Manhattan vs Euclidean distance
-            "sampler": smote,                       # KNN has no class_weight -> SMOTE
+            "sampler": smote,                       # KNN has no class_weight -> SMOTENC
         }),
         "LogisticRegression": (make_pipe(X, lr), {
             "clf__C": np.logspace(-3, 2, 8).round(4).tolist(),
@@ -90,6 +103,30 @@ def bootstrap_ci(y, pred, proba, n=1000):
             "roc_auc_ci": np.percentile(aucs, [2.5, 97.5]).round(3).tolist()}
 
 
+def paired_bootstrap(y, preds, probas, n=1000):
+    """Paired bootstrap of test-set differences between tuned models (same resamples),
+    so 'model A beats model B' is backed by an interval rather than eyeballed."""
+    rng = np.random.default_rng(RANDOM_STATE)
+    y = np.asarray(y)
+    names = list(preds)
+    d = {}
+    idx = [rng.integers(0, len(y), len(y)) for _ in range(n)]
+    f1 = {m: np.array([f1_score(y[i], np.asarray(preds[m])[i]) for i in idx]) for m in names}
+    auc = {m: np.array([roc_auc_score(y[i], np.asarray(probas[m])[i]) for i in idx]) for m in names}
+    for a in range(len(names)):
+        for b in range(a + 1, len(names)):
+            ma, mb = names[a], names[b]
+            row = {}
+            for k, v in (("f1", f1), ("roc_auc", auc)):
+                diff = v[ma] - v[mb]
+                lo, hi = np.percentile(diff, [2.5, 97.5])
+                row[k] = {"mean_diff": round(float(diff.mean()), 4),
+                          "ci95": [round(float(lo), 4), round(float(hi), 4)],
+                          "significant": bool(lo > 0 or hi < 0)}
+            d[f"{ma} - {mb}"] = row
+    return d
+
+
 def evaluate(name, setting, pipe, Xtr, ytr, Xte, yte):
     cv = cross_validate(pipe, Xtr, ytr, cv=CV, scoring=SCORING, n_jobs=-1,
                         return_train_score=True)
@@ -116,8 +153,8 @@ def main(only=None):
         if only and name != only:
             continue
         cache = RES_DIR / f"cache_{name}.joblib"   # lets long runs resume per model
-        if cache.exists():
-            c = joblib.load(cache)
+        c = joblib.load(cache) if cache.exists() else None
+        if c is not None and c.get("fingerprint") == FINGERPRINT:
             rows += c["rows"]; fitted[name] = c["fitted"]; preds[name] = c["pred"]
             probas[(name, "A")], probas[(name, "B")] = c["probaA"], c["probaB"]
             best_params[name], tune_info[name] = c["params"], c["tune"]
@@ -137,7 +174,8 @@ def main(only=None):
         r, p, pr, pd_ = evaluate(name, "B: tuned", gs.best_estimator_, Xtr, ytr, Xte, yte)
         rows.append(r); fitted[name] = p; probas[(name, "B")] = pr; preds[name] = pd_
         joblib.dump({"rows": rows[-2:], "fitted": p, "pred": pd_, "probaA": probas[(name, "A")],
-                     "probaB": pr, "params": best_params[name], "tune": tune_info[name]}, cache)
+                     "probaB": pr, "params": best_params[name], "tune": tune_info[name],
+                     "fingerprint": FINGERPRINT}, cache)
         pd.DataFrame(gs.cv_results_).to_csv(RES_DIR / f"cv_results_{name}.csv", index=False)
         print(name, best_params[name], tune_info[name])
 
@@ -155,8 +193,8 @@ def main(only=None):
     for ax, n in zip(axes, names):
         ConfusionMatrixDisplay(confusion_matrix(yte, preds[n]),
                                display_labels=["Stay", "Churn"]).plot(ax=ax, colorbar=False,
-                                                                      cmap="Blues")
-        ax.set_title(f"{n} (tuned)")
+                                                                      cmap="Blues", values_format="d")
+        ax.set_title(f"{n} (tuned)"); ax.grid(False)
     fig.tight_layout(); fig.savefig(FIG_DIR / "06_confusion_matrices.png", dpi=150); plt.close(fig)
 
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.6))
@@ -190,7 +228,7 @@ def main(only=None):
 
     # KNN: k vs CV F1 (bias-variance)
     cvk = pd.read_csv(RES_DIR / "cv_results_KNN.csv")
-    bp = gs_best = best_params["KNN"]
+    bp = best_params["KNN"]
     sel = cvk[(cvk["param_clf__weights"] == bp["clf__weights"]) &
               (cvk["param_clf__p"].astype(str) == bp["clf__p"])].copy()
     sel["sampler"] = np.where(sel["param_sampler"].astype(str).str.contains("SMOTE"),
@@ -201,19 +239,19 @@ def main(only=None):
         ax.errorbar(d["param_clf__n_neighbors"], d["mean_test_f1"], yerr=d["std_test_f1"],
                     marker="o", capsize=3, label=f"sampler={s}")
     ax.set(title=f"KNN: k vs 5-fold CV F1 (weights={bp['clf__weights']}, p={bp['clf__p']})",
-           xlabel="k (n_neighbors)", ylabel="CV F1"); ax.legend()
+           xlabel="k (n_neighbors)", ylabel="CV F1"); ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout(); fig.savefig(FIG_DIR / "09_knn_k_curve.png", dpi=150); plt.close(fig)
 
     # Interpretability: LR coefficients and permutation importance of all tuned models
     lr = fitted["LogisticRegression"]
-    feat = lr.named_steps["prep"].get_feature_names_out()
-    coef = pd.Series(lr.named_steps["clf"].coef_[0], index=feat).sort_values()
+    coef = pd.Series(lr.named_steps["clf"].coef_[0],
+                     index=feature_names(lr, Xtr)).sort_values()
+    pd.DataFrame({"coef": coef}).round(4).to_csv(RES_DIR / "lr_coefficients.csv")
     coef = pd.concat([coef.head(8), coef.tail(8)])
-    coef.index = [i.split("__")[1] for i in coef.index]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5))
     a1.barh(coef.index, coef.values, color=np.where(coef > 0, "#d73027", "#4575b4"))
-    a1.set(title="Logistic regression: top +/- coefficients (standardised)",
-           xlabel="log-odds per 1 SD / category")
+    a1.set(title="Logistic regression: largest coefficients", xlabel=
+           "log-odds change (numerics per 1 SD; categories vs reference)")
     imp = {}
     for n in names:
         pi = permutation_importance(fitted[n], Xte, yte, scoring="roc_auc", n_repeats=10,
@@ -228,8 +266,11 @@ def main(only=None):
 
     # ---------- Best model, fairness audit, persistence ----------------------------
     tuned = res[res["setting"] == "B: tuned"].set_index("model")
-    best = tuned["test_f1"].idxmax()
+    best = tuned["cv_f1"].idxmax()          # selection uses CV on the TRAINING set only
     audit = {n: fairness_audit(yte, preds[n], gte) for n in names}
+    ptest = {n: probas[(n, "B")] for n in names}
+    with open(RES_DIR / "paired_bootstrap.json", "w") as f:
+        json.dump(paired_bootstrap(yte, preds, ptest), f, indent=2)
     with open(RES_DIR / "fairness_audit.json", "w") as f:
         json.dump(audit, f, indent=2)
     joblib.dump(fitted[best], RES_DIR / f"best_model_{best}.joblib")
