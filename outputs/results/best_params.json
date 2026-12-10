@@ -1,0 +1,44 @@
+{
+  "best_params": {
+    "KNN": {
+      "clf__n_neighbors": "51",
+      "clf__p": "1",
+      "clf__weights": "uniform",
+      "sampler": "SMOTE(random_state=42)"
+    },
+    "LogisticRegression": {
+      "clf__C": "0.0268",
+      "clf__class_weight": "balanced",
+      "clf__penalty": "l2",
+      "clf__solver": "liblinear"
+    },
+    "RandomForest": {
+      "clf__class_weight": "balanced",
+      "clf__max_depth": "10",
+      "clf__max_features": "sqrt",
+      "clf__min_samples_leaf": "10",
+      "clf__n_estimators": "300"
+    }
+  },
+  "tuning": {
+    "KNN": {
+      "candidates": 64,
+      "fits": 320,
+      "seconds": 82.5,
+      "best_cv_f1": 0.6239
+    },
+    "LogisticRegression": {
+      "candidates": 32,
+      "fits": 160,
+      "seconds": 31.8,
+      "best_cv_f1": 0.6359
+    },
+    "RandomForest": {
+      "candidates": 24,
+      "fits": 120,
+      "seconds": 188.8,
+      "best_cv_f1": 0.6356
+    }
+  },
+  "selected": "RandomForest"
+}

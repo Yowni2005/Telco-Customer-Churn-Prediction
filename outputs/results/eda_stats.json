@@ -1,0 +1,325 @@
+{
+  "rows": 7043,
+  "cols": 21,
+  "duplicate_ids": 0,
+  "blank_totalcharges": 11,
+  "churn_counts": {
+    "No": 5174,
+    "Yes": 1869
+  },
+  "churn_rate": 0.2654,
+  "numeric_summary": {
+    "tenure": {
+      "count": 7043.0,
+      "mean": 32.37,
+      "std": 24.56,
+      "min": 0.0,
+      "25%": 9.0,
+      "50%": 29.0,
+      "75%": 55.0,
+      "max": 72.0
+    },
+    "MonthlyCharges": {
+      "count": 7043.0,
+      "mean": 64.76,
+      "std": 30.09,
+      "min": 18.25,
+      "25%": 35.5,
+      "50%": 70.35,
+      "75%": 89.85,
+      "max": 118.75
+    },
+    "TotalCharges": {
+      "count": 7043.0,
+      "mean": 2279.73,
+      "std": 2266.79,
+      "min": 0.0,
+      "25%": 398.55,
+      "50%": 1394.55,
+      "75%": 3786.6,
+      "max": 8684.8
+    }
+  },
+  "skew": {
+    "tenure": 0.24,
+    "MonthlyCharges": -0.221,
+    "TotalCharges": 0.963
+  },
+  "tests": {
+    "tenure": {
+      "test": "Mann-Whitney U",
+      "p": 2.419635517951866e-208,
+      "median_churn": 10.0,
+      "median_stay": 38.0
+    },
+    "MonthlyCharges": {
+      "test": "Mann-Whitney U",
+      "p": 3.311627651988585e-54,
+      "median_churn": 79.65,
+      "median_stay": 64.42500000000001
+    },
+    "TotalCharges": {
+      "test": "Mann-Whitney U",
+      "p": 5.685033866207314e-83,
+      "median_churn": 703.55,
+      "median_stay": 1679.525
+    },
+    "gender": {
+      "test": "chi-square",
+      "p": 0.48657873605618596,
+      "cramers_v": 0.008
+    },
+    "SeniorCitizen": {
+      "test": "chi-square",
+      "p": 1.510066805092378e-36,
+      "cramers_v": 0.15
+    },
+    "Partner": {
+      "test": "chi-square",
+      "p": 2.1399113440759935e-36,
+      "cramers_v": 0.15
+    },
+    "Dependents": {
+      "test": "chi-square",
+      "p": 4.9249216612154196e-43,
+      "cramers_v": 0.164
+    },
+    "PhoneService": {
+      "test": "chi-square",
+      "p": 0.3387825358066928,
+      "cramers_v": 0.011
+    },
+    "MultipleLines": {
+      "test": "chi-square",
+      "p": 0.0008433795342472428,
+      "cramers_v": 0.04
+    },
+    "InternetService": {
+      "test": "chi-square",
+      "p": 9.571788222840544e-160,
+      "cramers_v": 0.322
+    },
+    "OnlineSecurity": {
+      "test": "chi-square",
+      "p": 1.2320984831180024e-46,
+      "cramers_v": 0.171
+    },
+    "OnlineBackup": {
+      "test": "chi-square",
+      "p": 6.214092807254819e-12,
+      "cramers_v": 0.082
+    },
+    "DeviceProtection": {
+      "test": "chi-square",
+      "p": 3.315693222362861e-08,
+      "cramers_v": 0.066
+    },
+    "TechSupport": {
+      "test": "chi-square",
+      "p": 2.9235674453140758e-43,
+      "cramers_v": 0.164
+    },
+    "StreamingTV": {
+      "test": "chi-square",
+      "p": 1.3024835736732686e-07,
+      "cramers_v": 0.063
+    },
+    "StreamingMovies": {
+      "test": "chi-square",
+      "p": 2.9974738476267514e-07,
+      "cramers_v": 0.061
+    },
+    "Contract": {
+      "test": "chi-square",
+      "p": 5.863038300673391e-258,
+      "cramers_v": 0.41
+    },
+    "PaperlessBilling": {
+      "test": "chi-square",
+      "p": 4.073354668665985e-58,
+      "cramers_v": 0.191
+    },
+    "PaymentMethod": {
+      "test": "chi-square",
+      "p": 3.6823546520097993e-140,
+      "cramers_v": 0.303
+    }
+  },
+  "churn_rate_by_category": {
+    "gender": {
+      "Female": 0.269,
+      "Male": 0.262
+    },
+    "SeniorCitizen": {
+      "No": 0.236,
+      "Yes": 0.417
+    },
+    "Partner": {
+      "No": 0.33,
+      "Yes": 0.197
+    },
+    "Dependents": {
+      "No": 0.313,
+      "Yes": 0.155
+    },
+    "PhoneService": {
+      "No": 0.249,
+      "Yes": 0.267
+    },
+    "MultipleLines": {
+      "No": 0.25,
+      "Yes": 0.286
+    },
+    "InternetService": {
+      "DSL": 0.19,
+      "Fiber optic": 0.419,
+      "No": 0.074
+    },
+    "OnlineSecurity": {
+      "No": 0.313,
+      "Yes": 0.146
+    },
+    "OnlineBackup": {
+      "No": 0.292,
+      "Yes": 0.215
+    },
+    "DeviceProtection": {
+      "No": 0.287,
+      "Yes": 0.225
+    },
+    "TechSupport": {
+      "No": 0.312,
+      "Yes": 0.152
+    },
+    "StreamingTV": {
+      "No": 0.243,
+      "Yes": 0.301
+    },
+    "StreamingMovies": {
+      "No": 0.244,
+      "Yes": 0.299
+    },
+    "Contract": {
+      "Month-to-month": 0.427,
+      "One year": 0.113,
+      "Two year": 0.028
+    },
+    "PaperlessBilling": {
+      "No": 0.163,
+      "Yes": 0.336
+    },
+    "PaymentMethod": {
+      "Bank transfer (automatic)": 0.167,
+      "Credit card (automatic)": 0.152,
+      "Electronic check": 0.453,
+      "Mailed check": 0.191
+    }
+  },
+  "tenure_contract_churn": {
+    "Month-to-month": {
+      "0-12": 0.514,
+      "13-24": 0.377,
+      "25-48": 0.329,
+      "49-72": 0.26
+    },
+    "One year": {
+      "0-12": 0.105,
+      "13-24": 0.081,
+      "25-48": 0.106,
+      "49-72": 0.129
+    },
+    "Two year": {
+      "0-12": 0.0,
+      "13-24": 0.0,
+      "25-48": 0.022,
+      "49-72": 0.033
+    }
+  },
+  "correlations": {
+    "tenure": {
+      "tenure": 1.0,
+      "MonthlyCharges": 0.248,
+      "TotalCharges": 0.826,
+      "NumServices": 0.474,
+      "NoProtectionAddons": -0.328,
+      "AutoPay": 0.397,
+      "ChargeIncrease": -0.002,
+      "Churn": -0.352
+    },
+    "MonthlyCharges": {
+      "tenure": 0.248,
+      "MonthlyCharges": 1.0,
+      "TotalCharges": 0.651,
+      "NumServices": 0.851,
+      "NoProtectionAddons": 0.236,
+      "AutoPay": 0.061,
+      "ChargeIncrease": 0.005,
+      "Churn": 0.193
+    },
+    "TotalCharges": {
+      "tenure": 0.826,
+      "MonthlyCharges": 0.651,
+      "TotalCharges": 1.0,
+      "NumServices": 0.776,
+      "NoProtectionAddons": -0.173,
+      "AutoPay": 0.307,
+      "ChargeIncrease": -0.023,
+      "Churn": -0.198
+    },
+    "NumServices": {
+      "tenure": 0.474,
+      "MonthlyCharges": 0.851,
+      "TotalCharges": 0.776,
+      "NumServices": 1.0,
+      "NoProtectionAddons": -0.095,
+      "AutoPay": 0.19,
+      "ChargeIncrease": -0.005,
+      "Churn": -0.019
+    },
+    "NoProtectionAddons": {
+      "tenure": -0.328,
+      "MonthlyCharges": 0.236,
+      "TotalCharges": -0.173,
+      "NumServices": -0.095,
+      "NoProtectionAddons": 1.0,
+      "AutoPay": -0.194,
+      "ChargeIncrease": 0.017,
+      "Churn": 0.383
+    },
+    "AutoPay": {
+      "tenure": 0.397,
+      "MonthlyCharges": 0.061,
+      "TotalCharges": 0.307,
+      "NumServices": 0.19,
+      "NoProtectionAddons": -0.194,
+      "AutoPay": 1.0,
+      "ChargeIncrease": 0.005,
+      "Churn": -0.21
+    },
+    "ChargeIncrease": {
+      "tenure": -0.002,
+      "MonthlyCharges": 0.005,
+      "TotalCharges": -0.023,
+      "NumServices": -0.005,
+      "NoProtectionAddons": 0.017,
+      "AutoPay": 0.005,
+      "ChargeIncrease": 1.0,
+      "Churn": 0.002
+    },
+    "Churn": {
+      "tenure": -0.352,
+      "MonthlyCharges": 0.193,
+      "TotalCharges": -0.198,
+      "NumServices": -0.019,
+      "NoProtectionAddons": 0.383,
+      "AutoPay": -0.21,
+      "ChargeIncrease": 0.002,
+      "Churn": 1.0
+    }
+  },
+  "iqr_outliers": {
+    "tenure": 0,
+    "MonthlyCharges": 0,
+    "TotalCharges": 0
+  }
+}

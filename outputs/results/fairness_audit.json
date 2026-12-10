@@ -1,0 +1,140 @@
+{
+  "KNN": {
+    "gender": {
+      "groups": {
+        "Male": {
+          "n": 722,
+          "base_rate": 0.251,
+          "selection_rate": 0.442,
+          "TPR_recall": 0.796,
+          "FPR": 0.323,
+          "precision": 0.451
+        },
+        "Female": {
+          "n": 687,
+          "base_rate": 0.281,
+          "selection_rate": 0.453,
+          "TPR_recall": 0.803,
+          "FPR": 0.316,
+          "precision": 0.498
+        }
+      },
+      "disparate_impact_ratio": 0.976,
+      "equal_opportunity_gap": 0.007
+    },
+    "SeniorCitizen": {
+      "groups": {
+        "No": {
+          "n": 1187,
+          "base_rate": 0.233,
+          "selection_rate": 0.401,
+          "TPR_recall": 0.764,
+          "FPR": 0.291,
+          "precision": 0.443
+        },
+        "Yes": {
+          "n": 222,
+          "base_rate": 0.441,
+          "selection_rate": 0.694,
+          "TPR_recall": 0.898,
+          "FPR": 0.532,
+          "precision": 0.571
+        }
+      },
+      "disparate_impact_ratio": 0.578,
+      "equal_opportunity_gap": 0.134
+    }
+  },
+  "LogisticRegression": {
+    "gender": {
+      "groups": {
+        "Male": {
+          "n": 722,
+          "base_rate": 0.251,
+          "selection_rate": 0.406,
+          "TPR_recall": 0.807,
+          "FPR": 0.272,
+          "precision": 0.498
+        },
+        "Female": {
+          "n": 687,
+          "base_rate": 0.281,
+          "selection_rate": 0.408,
+          "TPR_recall": 0.782,
+          "FPR": 0.261,
+          "precision": 0.539
+        }
+      },
+      "disparate_impact_ratio": 0.995,
+      "equal_opportunity_gap": 0.025
+    },
+    "SeniorCitizen": {
+      "groups": {
+        "No": {
+          "n": 1187,
+          "base_rate": 0.233,
+          "selection_rate": 0.357,
+          "TPR_recall": 0.754,
+          "FPR": 0.237,
+          "precision": 0.491
+        },
+        "Yes": {
+          "n": 222,
+          "base_rate": 0.441,
+          "selection_rate": 0.671,
+          "TPR_recall": 0.908,
+          "FPR": 0.484,
+          "precision": 0.597
+        }
+      },
+      "disparate_impact_ratio": 0.532,
+      "equal_opportunity_gap": 0.154
+    }
+  },
+  "RandomForest": {
+    "gender": {
+      "groups": {
+        "Male": {
+          "n": 722,
+          "base_rate": 0.251,
+          "selection_rate": 0.4,
+          "TPR_recall": 0.812,
+          "FPR": 0.262,
+          "precision": 0.509
+        },
+        "Female": {
+          "n": 687,
+          "base_rate": 0.281,
+          "selection_rate": 0.396,
+          "TPR_recall": 0.777,
+          "FPR": 0.247,
+          "precision": 0.551
+        }
+      },
+      "disparate_impact_ratio": 0.99,
+      "equal_opportunity_gap": 0.035
+    },
+    "SeniorCitizen": {
+      "groups": {
+        "No": {
+          "n": 1187,
+          "base_rate": 0.233,
+          "selection_rate": 0.352,
+          "TPR_recall": 0.757,
+          "FPR": 0.229,
+          "precision": 0.5
+        },
+        "Yes": {
+          "n": 222,
+          "base_rate": 0.441,
+          "selection_rate": 0.644,
+          "TPR_recall": 0.898,
+          "FPR": 0.444,
+          "precision": 0.615
+        }
+      },
+      "disparate_impact_ratio": 0.547,
+      "equal_opportunity_gap": 0.141
+    }
+  }
+}
